@@ -31,6 +31,15 @@ if(SUPABASE_URL.includes("YOUR_PROJECT_REF")||SUPABASE_ANON_KEY.startsWith("YOUR
   throw new Error("supabase-config.js not configured");
 }
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+/* [통합 업무 포털] 포털에서 열면 주소 #portal_th=1회용토큰 으로 자동 로그인 (토큰은 바로 주소에서 지움, 직접 접속은 기존 메일 인증 그대로) */
+{ const pm=/(?:^#|&)portal_th=([^&]+)/.exec(location.hash||"");
+  if(pm){
+    history.replaceState(null,"",location.pathname+location.search);
+    sb.auth.verifyOtp({ token_hash:decodeURIComponent(pm[1]), type:"magiclink" }).then(({ data, error })=>{
+      if(error){ console.warn("[portal] 자동 로그인 실패", error.message); if(!S.acct) renderLogin("포털 자동 로그인에 실패했습니다. 메일 인증코드로 로그인해 주세요."); return; }
+      if(S.acct && S.acct.email!==String(data?.user?.email||"").toLowerCase()) location.reload();
+    });
+  } }
 const homeUrl = location.origin + location.pathname;
 
 function authMsg(e){
