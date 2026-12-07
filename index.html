@@ -230,6 +230,21 @@ body{margin:0}
 .tg-sp{display:inline-block;width:24px}
 .link-btn{border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:500;padding:0 0 0 8px;cursor:pointer}
 @media (max-width:760px){.row.sub .info{padding-left:32px}.row.sub .track{margin-left:32px}}
+
+/* 팀워크 연동 */
+.lbl-field{display:grid;gap:6px;font-size:13px;font-weight:500}
+.year-pick{display:flex;align-items:center;gap:6px;font-weight:500}
+.year-pick .field{width:auto;padding:4px 8px}
+.tabs .tab-ext{margin-left:auto;font-size:13px}
+.biz-h{padding:10px 16px;background:var(--surface-2);border-top:1px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warn-p{background:var(--warn-soft);color:var(--warn)}
+.detail{margin:2px 0 0;white-space:pre-wrap;font-size:13px}
+.wk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prev-box{background:var(--surface-2);border-radius:8px;padding:10px 12px;font-size:13px}
+.bar-row.wide-l{grid-template-columns:minmax(0,220px) minmax(0,1fr) 40px}
+.bar-row.wide-l .bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner{margin-bottom:12px}
+@media (max-width:760px){.wk-grid{grid-template-columns:1fr}.bar-row.wide-l{grid-template-columns:minmax(0,1fr) 90px 36px}.tabs .tab-ext{margin-left:0}}
 </style>
 </head>
 <body>
@@ -237,7 +252,8 @@ body{margin:0}
   <div class="login"><div class="login-card"><div class="brand"><div class="brand-mark">P</div><strong>팜빌 활성화 PM</strong></div><p class="muted">불러오는 중…</p></div></div>
 </div>
 <div id="layer"></div>
-<datalist id="teams"></datalist>
-<script type="module" src="./app.js"></script>
+<script>/* 통합 업무 포털 자동 로그인 토큰은 기존 PM(Supabase)으로 전달 */
+if(/(?:^#|&)portal_th=/.test(location.hash||""))location.replace("./legacy/"+location.hash);</script>
+<script type="module" src="./pm.js"></script>
 </body>
 </html>
