@@ -13,7 +13,7 @@
 | 목표설정 | 연도별(기본 2027년) 목표(Objective) → 핵심 결과(KR, 기준·목표·현재값, 대시보드 지표 자동 연동 가능) · 실행전략(실행팀·기간) |
 | 업무관리 | 실행전략 하위 업무 단위. 업무명·실행팀(복수)·시작일·종료일·상태·진척도 / **팀을 선택해 한 일·할 일**(+ 미흡한 점·대응 방안) 기록 / 결과물(드라이브 업로드, HTML·웹 링크) |
 | 보고서 | 기간·대상 팀 선택 → 초안(보고요약 · 1.보고 개요 · 2.지표 관리 · 3.업무 성과(실행전략별 한 일·할 일·미흡한 점·대응 방안) · 4.향후 계획 및 이슈 · 참고자료) → 편집·미리보기 → 저장(수정 이력 자동) → Word 다운로드·인쇄 |
-| 관리(관리자) | 협력팀 추가·순서·사용 중지, 계정 등록·권한·중지·삭제 |
+| 관리(관리자) | 협력팀 추가·**이름 변경**·순서·사용 중지, 계정 등록·권한·중지·삭제 |
 
 보고서는 [tf-worklog](https://ojungin.github.io/tf-worklog/) 보고서 기능과 같은 방식입니다: '보고의 건' 양식, 회색 보고요약 박스, 본문 표기 규칙, 지표 월별 표 + 선형 그래프(올해 실선·전년 점선), 전년 동기 비교, 참고자료 표, Word(.docx) 출력, 저장 이력·버전 복원, 동시 저장 충돌 확인.
 
@@ -30,6 +30,7 @@
 | `config.js` | Supabase 주소·anon 키, 대시보드(Nhost) 주소, 드라이브 업로드 주소, 기본 연도 |
 | `sql/00_base_setup.sql`, `sql/01_base_attachments.sql` | 기존 PM DB 설정 (이미 적용됨, 참고용) |
 | `sql/02_collab.sql` | **신규 테이블(pm_*)·RLS** — SQL Editor에서 1회 실행 |
+| `sql/03_rename_team.sql` | **협력팀 이름 변경 함수** — SQL Editor에서 1회 실행 (목표·실행전략·업무·기록·결과물·계정의 팀명을 함께 변경) |
 | `apps-script/drive_upload.gs` | 결과물 업로드 웹 앱 (doctorville123@gmail.com 계정에 배포) |
 
 기존 파일(`app.js`, `pm.js`, `legacy/`, `firebase-config.js`, `firestore.rules`, `nhost-client.mjs`, `tw-config.js`, `supabase-config.js`, `supabase-*.sql`)은 삭제합니다. 기존 DB 테이블(projects·tasks·history·attachments)은 지우지 않고 그대로 둡니다.

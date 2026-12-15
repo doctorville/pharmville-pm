@@ -961,13 +961,41 @@ BIND.admin = async () => {
   $$('[data-adel]').forEach(b => b.onclick = () => confirmBox('계정을 삭제할까요?', b.dataset.adel + ' — 삭제하면 로그인할 수 없습니다. (작성한 기록은 남습니다)', async () => { await q(sb.from('accounts').delete().eq('email', b.dataset.adel), '삭제했습니다.'); await reload(); }));
 };
 function modalTeam(t) {
+  const used = t ? [...S.works.values()].filter(w => (w.teams || []).includes(t.name)).length : 0;
   openModal(`<form id="fT2"><div class="mh"><h2>${t ? '협력팀 수정' : '협력팀 추가'}</h2></div><div class="mb">
-    <div class="g2"><div class="field"><label for="t_n">팀명</label><input class="input" id="t_n" required maxlength="40" value="${esc(t?.name || '')}" ${t ? 'readonly' : ''}></div>
+    <div class="g2"><div class="field"><label for="t_n">팀명</label><input class="input" id="t_n" required maxlength="40" value="${esc(t?.name || '')}"></div>
       <div class="field"><label for="t_s">순서</label><input class="input" id="t_s" type="number" value="${t?.sort ?? S.teams.length + 1}"></div></div>
-    ${t ? '<p class="muted" style="margin:0;font-size:12.5px">팀명은 업무·기록에 연결되어 있어 바꿀 수 없습니다. 쓰지 않는 팀은 사용 중지하세요.</p>' : ''}</div>
-    <div class="mf"><span class="sp"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary">저장</button></div></form>`);
-  $('#fT2').onsubmit = async e => { e.preventDefault(); const v = { name: $('#t_n').value.trim(), sort: +$('#t_s').value || 0 };
-    await q(t ? sb.from('pm_teams').update({ sort: v.sort }).eq('name', t.name) : sb.from('pm_teams').insert(v), '저장했습니다.'); closeModal(); await reload(); };
+    ${t ? `<p class="muted" style="margin:0;font-size:12.5px">팀명을 바꾸면 이 팀이 연결된 목표(KR)·실행전략·업무${used ? `(${used}건)` : ''}·기록·결과물·계정의 팀명도 함께 바뀝니다. 이미 저장된 보고서 본문은 그대로 둡니다.</p>` : ''}
+    <p class="err" id="t_err"></p></div>
+    <div class="mf"><span class="sp"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary" id="t_ok">저장</button></div></form>`);
+  $('#fT2').onsubmit = async e => {
+    e.preventDefault();
+    const v = { name: $('#t_n').value.trim(), sort: +$('#t_s').value || 0 };
+    if (!v.name) return $('#t_err').textContent = '팀명을 입력하세요.';
+    if (S.teams.some(x => x.name === v.name && x !== t)) return $('#t_err').textContent = '이미 있는 팀명입니다.';
+    $('#t_ok').disabled = true;
+    try {
+      if (!t) { await q(sb.from('pm_teams').insert(v), '저장했습니다.'); closeModal(); await reload(); return; }
+      let name = t.name;
+      if (v.name !== t.name) {
+        const r = await sb.rpc('pm_rename_team', { p_old: t.name, p_new: v.name });
+        if (r.error) {
+          const m = r.error.message || '';
+          $('#t_err').innerHTML = r.error.code === 'PGRST202' || /Could not find the function|schema cache/i.test(m)
+            ? 'DB에 팀 이름 변경 기능이 아직 없습니다. 관리자가 <b>sql/03_rename_team.sql</b>을 Supabase SQL Editor에서 1회 실행해야 합니다.'
+            : '팀명을 바꾸지 못했습니다: ' + esc(m);
+          $('#t_ok').disabled = false; return;
+        }
+        name = v.name;
+        if (S.me.team === t.name) S.me.team = v.name;
+        if (S.homeTeam === t.name) S.homeTeam = v.name;
+        if (S.wf.team === t.name) S.wf.team = v.name;
+      }
+      if (v.sort !== t.sort) await q(sb.from('pm_teams').update({ sort: v.sort }).eq('name', name));
+      toast(name !== t.name ? `팀명을 '${t.name}' → '${name}'(으)로 바꿨습니다.` : '저장했습니다.');
+      closeModal(); await reload();
+    } catch { $('#t_ok') && ($('#t_ok').disabled = false); }
+  };
 }
 function modalAccount(a) {
   openModal(`<form id="fA"><div class="mh"><h2>${a ? '계정 수정' : '계정 등록'}</h2></div><div class="mb">
