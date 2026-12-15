@@ -1,94 +1,53 @@
-# 팜빌 활성화 PM
+# 팜빌 협업 관리
 
-엠서클 닥터빌 · 팜빌 활성화 프로젝트를 마일스톤 형태로 관리하는 웹앱입니다.
+팜빌 협력팀의 목표(OKR)·실행전략·업무·보고서를 한곳에서 관리하는 웹앱입니다.
 
-- 접속 주소: https://doctorville.github.io/pharmville-pm/ (팀워크 연동 메인)
-- 기존 PM 프로젝트(Supabase): https://doctorville.github.io/pharmville-pm/legacy/
+- 접속 주소: https://doctorville.github.io/pharmville-pm/
+- 화면: GitHub Pages (정적 파일) · 데이터: 기존 팜빌 PM **Supabase DB 그대로** (`keamsvxqrtdfnibutcwr`)
+- 로그인: **별도 로그인 창**(`login.html`)에서 등록된 메일로 인증코드 로그인 (기존 PM 계정 그대로)
 
-## 팀워크 연동 메인 (index.html · pm.js)
-- 로그인: **팀워크 계정**(Nhost 메일 인증코드). 팀워크 팀원(members)만 사용 가능
-- 연도 선택: 선택한 연도의 팀워크 데이터(사업부 목표·팀 목표·팀 전략·주간보고)를 표시
-- 구조: 팜빌 **사업부 목표 → 팀 전략(=주요 프로젝트) → 팜빌 업무**
-  - 팀 전략 기간(상·하반기 / 1~4분기)을 막대로, 업무 목표일을 ◆로 표시
-  - 업무 = 팀워크 주간보고 중 서비스가 "팜빌"인 업무(팀원별 최신 제출본, 본인은 임시저장 포함)
-  - 업무↔팀 전략 연결: 업무의 strategy_id 또는 개인 목표에 연결된 팀 전략
-- 주요 프로젝트 등록: 사업부 목표 → 팀 목표 → 기간 → 내용 선택 후 **팀워크 팀 전략으로 저장** (팀워크 관리자 권한 필요)
-- 업무 추가·주간 진척 입력: 진척(5%)·상태·금주 한 일·차주 할 일·주요 성과를 **본인의 이번 주 팀워크 주간보고**에 저장
-  (이번 주 보고가 없으면 임시저장으로 생성, 제출은 팀워크에서). 업무명·일정 변경 시 사유 필수(change_log)
-- 설정 파일: `tw-config.js`(Nhost subdomain·region, 서비스/분류 값), 클라이언트: `nhost-client.mjs`
-- 통합 업무 포털 자동 로그인(#portal_th)은 기존 PM(legacy/)으로 전달
+## 메뉴
+| 메뉴 | 내용 |
+| --- | --- |
+| 홈 | 협력팀별 KPI — 전체·진행·완료·지연 업무, 평균 진척도, KR 달성률, 팜빌 지표(누적·신규 회원, MAU, 포인트 사용), 팀 카드, 지연·2주 내 종료 업무 |
+| 목표설정 | 연도별(기본 2027년) 목표(Objective) → 핵심 결과(KR, 기준·목표·현재값, 대시보드 지표 자동 연동 가능) · 실행전략(실행팀·기간) |
+| 업무관리 | 실행전략 하위 업무 단위. 업무명·실행팀(복수)·시작일·종료일·상태·진척도 / **팀을 선택해 한 일·할 일**(+ 미흡한 점·대응 방안) 기록 / 결과물(드라이브 업로드, HTML·웹 링크) |
+| 보고서 | 기간·대상 팀 선택 → 초안(보고요약 · 1.보고 개요 · 2.지표 관리 · 3.업무 성과(실행전략별 한 일·할 일·미흡한 점·대응 방안) · 4.향후 계획 및 이슈 · 참고자료) → 편집·미리보기 → 저장(수정 이력 자동) → Word 다운로드·인쇄 |
+| 관리(관리자) | 협력팀 추가·순서·사용 중지, 계정 등록·권한·중지·삭제 |
 
----
+보고서는 [tf-worklog](https://ojungin.github.io/tf-worklog/) 보고서 기능과 같은 방식입니다: '보고의 건' 양식, 회색 보고요약 박스, 본문 표기 규칙, 지표 월별 표 + 선형 그래프(올해 실선·전년 점선), 전년 동기 비교, 참고자료 표, Word(.docx) 출력, 저장 이력·버전 복원, 동시 저장 충돌 확인.
 
-## 기존 PM 프로젝트 (legacy/ · app.js · Supabase)
-GitHub Pages(화면) + Supabase(로그인·메일 인증·데이터)로 동작합니다.
-
-## 주요 기능
-- 홈(요약): 진행 중·전체 진행률·지연·7일 내 마감 지표, 지연 항목, 다가오는 마감(14일), 프로젝트 상태, 주관팀별 현황, 내 팀 진행 업무, 최근 변경
-- 프로젝트 등록: 프로젝트명, 우선순위, 업무 주관팀, 특이사항, 목표일정(시작~목표일), 상태
-- 세부업무: 프로젝트 하위에 추가, 목표일은 **프로젝트 기간 안에서만** 선택 (DB에서도 강제)
-- 마일스톤 보드: 프로젝트 기간 막대 아래에 세부업무를 하위 행으로 표시(기간 막대·목표일 ◆), 프로젝트별·전체 접기/펼치기, 오늘선·지연 표시
-- 수정·삭제 시 **사유 필수**(DB에서도 강제), 변경 전/후 값과 함께 이력 기록 — 이력은 수정·삭제 불가
-- 로그인: **관리자가 등록한 계정만** 메일로 받은 인증코드(또는 로그인 링크)로 로그인, 도메인 제한 없음
-- 첨부파일·참고 URL: 프로젝트·세부업무 등록/수정 화면과 상세 화면에서 추가 (파일당 20MB, 비공개 저장), 삭제 시 사유 필수·이력 기록
-- 계정 관리: 등록 / 사용 중지 / 관리자 지정 / 삭제
-- Excel 백업: 상단 "Excel 백업" 버튼으로 요약·프로젝트·세부업무·수정이력·첨부목록(관리자는 계정 포함) 시트를 .xlsx로 내려받기
+## 권한
+- 목표·KR·실행전략·협력팀·계정: 관리자 등록·수정·삭제 (KR 현재값은 구성원도 갱신)
+- 업무·기록·결과물: 구성원 등록·수정, 삭제는 작성자 또는 관리자
+- 보고서: 구성원 생성·수정, 삭제는 관리자. 이력은 DB 트리거가 자동 기록
 
 ## 파일 구성
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 화면 |
-| `app.js` | 동작 로직 |
-| `supabase-config.js` | **Supabase 주소·anon 키, 최고 관리자, 주관팀 목록** |
-| `supabase-setup.sql` | DB 테이블·보안 규칙(RLS)·가입 차단·사유 강제 (SQL Editor에서 1회 실행) |
-| `supabase-attachments.sql` | 첨부파일·참고 URL 테이블과 파일 저장소(Storage) 설정 (setup 다음에 1회 실행) |
+| `index.html`, `assets/app.js`, `assets/app.css` | 앱 화면·동작 |
+| `login.html`, `assets/login.js` | 별도 로그인 창 (`?svc=pm` 앱 로그인, `?svc=dash` 닥터빌 대시보드 로그인) |
+| `config.js` | Supabase 주소·anon 키, 대시보드(Nhost) 주소, 드라이브 업로드 주소, 기본 연도 |
+| `sql/00_base_setup.sql`, `sql/01_base_attachments.sql` | 기존 PM DB 설정 (이미 적용됨, 참고용) |
+| `sql/02_collab.sql` | **신규 테이블(pm_*)·RLS** — SQL Editor에서 1회 실행 |
+| `apps-script/drive_upload.gs` | 결과물 업로드 웹 앱 (doctorville123@gmail.com 계정에 배포) |
 
-## 최초 설정
+기존 파일(`app.js`, `pm.js`, `legacy/`, `firebase-config.js`, `firestore.rules`, `nhost-client.mjs`, `tw-config.js`, `supabase-config.js`, `supabase-*.sql`)은 삭제합니다. 기존 DB 테이블(projects·tasks·history·attachments)은 지우지 않고 그대로 둡니다.
 
-### 1. Supabase 프로젝트 만들기
-1. https://supabase.com → **Start your project** (GitHub 계정으로 로그인 가능)
-2. **New project** → 이름 `pharmville-pm`, 리전 **Northeast Asia (Seoul)**, DB 비밀번호 설정
-3. **SQL Editor** → 새 쿼리에 `supabase-setup.sql` 전체를 붙여 넣고 **Run**, 이어서 `supabase-attachments.sql`도 같은 방법으로 **Run**
-4. **Project Settings → API**에서 `Project URL`과 `anon`(publishable) 키를 복사해 `supabase-config.js`에 입력
-   - `service_role`(secret) 키는 절대 넣지 마세요.
+## 적용 순서
+1. **DB**: Supabase → SQL Editor → `sql/02_collab.sql` 전체 붙여 넣고 Run (여러 번 실행해도 안전)
+2. **드라이브 업로드** (doctorville123@gmail.com 으로 로그인)
+   1. https://script.google.com → 새 프로젝트 → `apps-script/drive_upload.gs` 붙여넣기 → 저장
+   2. `pvSetup` 실행 → 권한 승인 (내 드라이브에 「팜빌협력관리」 폴더 생성/확인)
+   3. 배포 → 새 배포 → 웹 앱 / 실행 사용자: **나** / 액세스: **모든 사용자** → `/exec` 주소를 `config.js`의 `driveUploadUrl`에 입력
+   - 파일은 「팜빌협력관리/{실행팀}/」에 `YYYYMMDD_업무명_원본파일명`으로 저장됩니다. 업로드 전 Supabase 로그인 토큰과 등록 계정 여부를 확인합니다.
+   - 협력팀이 파일을 열어 보려면 폴더를 공유하거나 스크립트의 `PV_LINK_SHARE`를 `true`로 바꿉니다.
+3. **배포**: 이 폴더 내용을 저장소 루트에 올리고 기존 파일 삭제 → GitHub Pages 자동 반영
+4. **팜빌 지표**: 홈 → 팜빌 지표 → **대시보드에서 불러오기** → 별도 창에서 닥터빌 대시보드 계정(내부 담당자)으로 로그인
+   - 대시보드 DB 저장본 `api|get|pv`(회원정보) · `api|activityPv`(활동성) · `file|data/pv_points.enc.json`(포인트)의 월별 값을 읽어 `pm_metrics`에 저장 → 모든 사용자가 홈·KR·보고서에서 사용
+   - 대시보드에서 팜빌 회원·활동성·포인트 메뉴를 갱신한 뒤 다시 불러오면 최신 값이 반영됩니다.
 
-### 2. 로그인(메일 인증) 설정
-1. **Authentication → URL Configuration**
-   - Site URL: `https://doctorville.github.io/pharmville-pm/`
-   - Redirect URLs: `https://doctorville.github.io/pharmville-pm/**`
-2. **Authentication → Sign In / Providers → Email**: Email 사용, **Confirm email** 켜짐 유지
-3. **메일 발송(SMTP) 설정 — 필수**
-   Supabase 기본 발송기는 **시간당 2통, 조직 구성원 메일로만** 발송되어 실사용이 불가합니다.
-   **Authentication → Emails → SMTP Settings**에서 Custom SMTP를 켜고 아래 중 하나를 입력하세요.
-   | 발송 계정 | Host / Port | 사용자 / 비밀번호 | 비고 |
-   | --- | --- | --- | --- |
-   | Gmail (doctorville123@gmail.com) | `smtp.gmail.com` / `465` | Gmail 주소 / **앱 비밀번호** | 2단계 인증 후 Google 계정 → 보안 → 앱 비밀번호 발급. 하루 약 500통 |
-   | 네이버웍스 (회사 메일) | `smtp.worksmobile.com` / `465` | 회사 메일 / 메일 비밀번호(또는 앱 비밀번호) | 네이버웍스 관리자에서 외부 메일(SMTP) 사용 허용 필요 |
-   그 다음 **Authentication → Rate Limits**에서 시간당 메일 발송 수를 필요한 만큼(예: 60) 올립니다.
-4. **Authentication → Emails → Templates → Magic Link** 본문에 인증코드가 보이도록 수정 (선택, 권장)
-   ```html
-   <h2>팜빌 활성화 PM 로그인 인증</h2>
-   <p>인증코드: <b style="font-size:24px;letter-spacing:4px">{{ .Token }}</b></p>
-   <p>또는 <a href="{{ .ConfirmationURL }}">여기를 눌러 로그인</a></p>
-   ```
-   **Confirm signup** 템플릿도 같은 내용으로 바꾸면 첫 로그인 때도 코드로 들어올 수 있습니다.
-
-### 3. 첫 로그인
-1. https://doctorville.github.io/pharmville-pm/ 접속 → `ojungin@mcircle.biz` 입력 → 인증코드 받기
-2. 메일의 코드를 입력(또는 링크 클릭)하면 로그인
-3. 상단 **계정 관리**에서 팀원·협력사 계정 등록 → 등록된 사람은 같은 방법으로 로그인
-
-## 보안 구조
-- 등록되지 않은 메일은 로그인 계정 자체가 생성되지 않습니다(DB 트리거).
-- 데이터 조회·수정은 등록·사용 상태 계정만 가능합니다(RLS).
-- 수정·삭제 사유 누락, 세부업무 일정의 프로젝트 기간 이탈은 DB에서 거부됩니다.
-- 이력(history)은 추가만 되고 수정·삭제 정책이 없어 변경할 수 없습니다.
-- `supabase-config.js`의 anon 키는 공개되어도 되는 키이며, 실제 보호는 RLS가 담당합니다.
-
-## 최고 관리자 변경
-`supabase-config.js`의 `superAdmins`와 `supabase-setup.sql`의 `super_admins()`를 **둘 다** 수정하고,
-`super_admins()` 함수 부분을 SQL Editor에서 다시 실행합니다. 최고 관리자는 화면에서 중지·삭제할 수 없습니다.
-
-## 운영 메모
-- 협력사 계약 조건·전략 방향 등 민감 정보 입력 전에는 사내 규정에 따른 사전 승인이 필요합니다.
-- 유선·구두 합의로 일정을 바꿀 때는 수정 사유에 "통화 일자, 메일 확인 예정"처럼 근거를 남겨 주세요.
+## 보안
+- 등록되지 않은 메일은 로그인 계정이 만들어지지 않습니다(기존 DB 트리거).
+- 모든 pm_* 테이블은 RLS로 등록·사용 중 계정만 조회 가능합니다. anon 키는 공개되어도 되는 키입니다.
+- 대시보드 토큰은 이 브라우저에만 저장되며, 지표는 월별 집계값만 저장합니다.
