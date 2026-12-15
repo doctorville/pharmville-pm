@@ -99,6 +99,14 @@ let booting = false;
 async function boot() {
   if (booting) return; booting = true;
   try {
+    // [통합 업무 포털] 포털에서 열면 주소 #portal_th=1회용토큰 으로 자동 로그인 (토큰은 바로 지움, 직접 접속은 기존 로그인 창 그대로)
+    const pm = /(?:^#|&)portal_th=([^&]+)/.exec(location.hash || '');
+    if (pm) {
+      history.replaceState(null, '', location.pathname + location.search);
+      gate('업무 포털 계정으로 로그인하는 중입니다…');
+      const r = await sb.auth.verifyOtp({ token_hash: decodeURIComponent(pm[1]), type: 'magiclink' });
+      if (r.error) console.warn('[portal] 자동 로그인 실패', r.error.message);
+    }
     const { data } = await sb.auth.getSession();
     if (!data.session) { S.me = null; showLogin(); return; }
     gate('데이터를 불러오는 중입니다…');
