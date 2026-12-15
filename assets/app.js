@@ -86,7 +86,7 @@ window.addEventListener('storage', e => {
 });
 
 function gate(msg, extra = '') {
-  $('#app').innerHTML = `<div class="gate"><div class="gcard"><div class="lg-h"><span class="logo">P</span><div><b>${esc(C.title || '팜빌 협업 관리')}</b><span>협력팀 KPI · 목표(OKR) · 업무 · 보고서</span></div></div>
+  $('#app').innerHTML = `<div class="gate"><div class="gcard"><div class="lg-h"><img class="logo-img" src="assets/pharmville-logo.svg" alt="PharmVille 팜빌"><div><b>${esc(C.title || '팜빌 협업 관리')}</b><span>협력팀 KPI · 목표(OKR) · 업무 · 보고서</span></div></div>
     <div class="gb"><p class="muted" style="margin:0">${msg}</p>${extra}</div></div></div>`;
 }
 function showLogin() {
@@ -181,10 +181,10 @@ function render() {
   const nav = [...NAV, ...(isAdmin() ? [['admin', '⚙', '관리']] : [])];
   const y = window.scrollY;
   $('#app').innerHTML = `<div class="shell ${S.navOpen ? 'open' : ''}">
-    <aside class="side"><div class="brand"><span class="logo">P</span><div><b>${esc(C.title || '팜빌 협업 관리')}</b><span>Pharmville Collaboration</span></div></div>
+    <aside class="side"><div class="brand"><img class="logo-img" src="assets/pharmville-logo.svg" alt="PharmVille 팜빌"><div><b>${esc(C.title || '팜빌 협업 관리')}</b><span>Collaboration Management</span></div></div>
       <nav class="nav">${nav.map(([k, ic, l]) => `<button data-nav="${k}" aria-current="${S.view === k ? 'page' : 'false'}"><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>
       <div class="me"><b>${esc(S.me.name)}</b>${esc(S.me.team || '')}${S.me.admin ? ' · 관리자' : ''}<br><button class="link" id="logout">로그아웃</button></div></aside>
-    <div><div class="mtop"><button id="navT" aria-label="메뉴">☰</button><b>${esc(C.title || '팜빌 협업 관리')}</b></div>
+    <div><div class="mtop"><button id="navT" aria-label="메뉴">☰</button><img class="logo-img" src="assets/pharmville-logo.svg" alt="PharmVille 팜빌"><b style="font-size:13px;color:var(--ink2)">${esc(C.title || '팜빌 협업 관리')}</b></div>
       <main class="main" id="main">${VIEWS[S.view]()}</main></div></div>`;
   $$('[data-nav]').forEach(b => b.onclick = () => { S.view = b.dataset.nav; S.workSel = null; S.navOpen = false; render(); window.scrollTo(0, 0); });
   $('#logout').onclick = logout;
@@ -718,7 +718,7 @@ function chartSvg(t, c, W = 640, H = 230) {
   const all = ser.flatMap(x => x.vals).filter(v => v != null); let lo = Math.min(...all), hi = Math.max(...all); if (lo === hi) { lo -= Math.abs(lo) * .1 || 1; hi += Math.abs(hi) * .1 || 1; }
   const pd = (hi - lo) * .18; lo -= pd; hi += pd;
   const L = 16, R = 16, T = 34, B = 28, pw = W - L - R, ph = H - T - B, x = i => L + (n === 1 ? pw / 2 : pw * (i + .5) / n), y = v => T + ph * (1 - (v - lo) / (hi - lo));
-  const COL = ['#0f8a6c', '#9AA5B4'], fs = n > 10 ? 9.5 : 10.5;
+  const COL = ['#2872ff', '#9AA5B4'], fs = n > 10 ? 9.5 : 10.5;
   let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/><text x="${L}" y="18" font-size="12.5" font-weight="700" fill="#13213b">${esc(c.title)}</text>`;
   ser.forEach((s_, k) => { const lx = W - R - (ser.length - k) * 78; g += `<line x1="${lx}" y1="14" x2="${lx + 18}" y2="14" stroke="${COL[k] || '#666'}" stroke-width="2" ${k ? 'stroke-dasharray="4 3"' : ''}/><circle cx="${lx + 9}" cy="14" r="3" fill="${k ? '#fff' : COL[0]}" stroke="${COL[k] || '#666'}" stroke-width="1.6"/><text x="${lx + 23}" y="18" font-size="11" fill="#333">${esc(s_.name)}</text>`; });
   g += `<line x1="${L}" y1="${T + ph}" x2="${W - R}" y2="${T + ph}" stroke="#c9d1de"/>`;
